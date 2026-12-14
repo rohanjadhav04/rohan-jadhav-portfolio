@@ -26,3 +26,35 @@ if ("IntersectionObserver" in window) {
 } else {
   revealItems.forEach(item => item.classList.add("visible"));
 }
+
+
+// Scroll progress, active section and back-to-top control
+const progressBar = document.getElementById("scrollProgress");
+const backToTop = document.getElementById("backToTop");
+const navLinks = [...document.querySelectorAll('.nav a[href^="#"]')];
+const sections = [...document.querySelectorAll('main section[id]')];
+
+function updateScrollUI() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+  if (progressBar) progressBar.style.width = `${progress}%`;
+  if (backToTop) backToTop.classList.toggle("visible", window.scrollY > 500);
+
+  let current = "";
+  sections.forEach(section => {
+    if (window.scrollY >= section.offsetTop - 150) current = section.id;
+  });
+  navLinks.forEach(link => {
+    const active = link.getAttribute("href") === `#${current}`;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", updateScrollUI, { passive: true });
+window.addEventListener("resize", updateScrollUI);
+updateScrollUI();
+
+backToTop?.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
